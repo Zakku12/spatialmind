@@ -1,4 +1,4 @@
-import { PDFParse } from "pdf-parse";
+import { extractText, getDocumentProxy } from "unpdf";
 import { z } from "zod";
 import { cloudEnabled } from "@/lib/supabase/config";
 import { problem, sameOrigin, signedIn } from "@/lib/server/http";
@@ -42,19 +42,19 @@ export async function POST(request: Request) {
 
   let pages: number;
   let excerpts;
-  const parser = new PDFParse({ data: bytes, isEvalSupported: false });
+  let document: Awaited<ReturnType<typeof getDocumentProxy>> | undefined;
   try {
-    const info = await parser.getInfo();
-    if (info.total > maxPages) return problem("Use a PDF with at most 80 pages.", 413);
-    const extracted = await parser.getText();
-    pages = info.total;
-    excerpts = extracted.pages.flatMap((page) => chunkPage(page.text, page.num));
+    document = await getDocumentProxy(bytes, { maxImageSize: 16_777_216 });
+    pages = document.numPages;
+    if (pages > maxPages) return problem("Use a PDF with at most 80 pages.", 413);
+    const { text } = await extractText(document, { mergePages: false });
+    excerpts = text.flatMap((page, index) => chunkPage(page, index + 1));
     if (!excerpts.length) return problem("This PDF has no selectable text. Use a text-based or OCR-processed copy.", 422);
     if (excerpts.length > 160) return problem("This PDF has too much text to index at once. Split it into shorter files.", 413);
   } catch {
     return problem("Could not read this PDF. Check whether it is damaged or password protected.", 422);
   } finally {
-    await parser.destroy().catch(() => {});
+    await document?.loadingTask.destroy().catch(() => {});
   }
 
   const fileName = file.name.slice(0, 180);

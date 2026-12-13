@@ -8,7 +8,7 @@ A research canvas for connecting notes, papers and links, then turning selected 
 
 ## Run the sample
 
-Install Node.js 22.3+ or 24 LTS. Run this from the project folder.
+Install Node.js 24 LTS. Run this from the project folder.
 
 ```sh
 npm ci
@@ -34,7 +34,7 @@ PDF import reads selectable text, up to 4 MiB and 80 pages. Scans need OCR befor
 
 ## Host on Vercel
 
-Import the GitHub repository as a Next.js project with Node.js 22 or 24. For a cloud deployment, add the environment variables from `.env.example` in project settings before building and register the production callback in Supabase. Leave those values unset to publish the local demo. GitHub Pages can host static files, and SpatialMind needs a Next.js server for its PDF and synthesis routes. [Deploying a Git repository on Vercel](https://vercel.com/docs/git)
+Import the GitHub repository as a Next.js project with Node.js 24. For a cloud deployment, add the environment variables from `.env.example` in project settings before building and register the production callback in Supabase. Leave those values unset to publish the local demo. GitHub Pages can host static files, and SpatialMind needs a Next.js server for its PDF and synthesis routes. [Deploying a Git repository on Vercel](https://vercel.com/docs/git)
 
 ```sh
 npm run typecheck

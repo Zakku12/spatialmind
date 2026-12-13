@@ -62,7 +62,7 @@ The local session writes board graphs to browser storage. Cloud saves send the g
 
 ## Documents and synthesis
 
-1. A PDF upload validates the file and extracts selectable text with PDF.js through `pdf-parse`. Page text becomes bounded overlapping excerpts. A document ID identifies an immutable version and keeps older versions available when undo restores a previous card.
+1. A PDF upload validates the file and extracts selectable text with `unpdf`, which bundles a serverless build of PDF.js. Page text becomes bounded overlapping excerpts. A document ID identifies an immutable version and keeps older versions available when undo restores a previous card.
 2. When an OpenAI key is configured, the backend embeds the excerpts and stores vectors in PostgreSQL. A failed model or upload leaves the existing card unchanged.
 3. A synthesis request sends the saved board ID, synthesis card ID and question. PostgreSQL uses the incoming edges whose destination is that synthesis card as the boundary for retrieval. Only their direct research-card sources are included.
 4. For connected PDF cards, pgvector ranks excerpts within each source. The Vercel AI SDK streams text from the model into a draft card. A completed nonempty response becomes an editable result card with a connection back to the synthesis card. A stopped or failed stream leaves the last saved board intact.
